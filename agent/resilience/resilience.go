@@ -51,13 +51,14 @@ const (
 // half a minute for a tick.
 var heartbeatInterval = 30 * time.Second
 
-// stateDir is ProgramData, where the service config already lives. The previous
-// location was os.TempDir(), which for a SYSTEM service resolves to
-// C:\Windows\Temp — a directory that temp-cleaners and EDRs target, and
-// durability-critical state does not belong there.
+// stateDir is the persistent state directory: %ProgramData%\AgentIde on
+// Windows and /var/lib/agentide on Linux. The previous location was
+// os.TempDir(), which for a SYSTEM service resolves to C:\Windows\Temp — a
+// directory that temp-cleaners and EDRs target, and durability-critical state
+// does not belong there.
 //
-// It is a var so tests can redirect it away from the real ProgramData.
-var stateDir = `C:\ProgramData\AgentIde`
+// It is a var so tests can redirect it away from the real state directory.
+var stateDir = defaultStateDir()
 
 // AgentState is persisted to disk so restarts can be classified.
 type AgentState struct {
