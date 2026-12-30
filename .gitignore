@@ -13,6 +13,7 @@ dashboard/playwright-report/
 dashboard/.playwright/
 
 # ── Compiled binaries & installers ────────────────────────────────────
+*.msi
 agent/agentide.exe
 agent/agentide_linux
 agent/agentide-tray.exe

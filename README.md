@@ -11,6 +11,8 @@ file a module creates is reported back with its full path.
 > terminate vendor processes, and delete vendor binaries. Only run it on
 > systems you own or have written authorization to test.
 
+Background write up: [How I got My Company to Trust XDR Even More. The Story of AgentIde](https://medium.com/@david.odigie.ide/how-i-got-my-company-to-trust-xdr-even-more-the-story-of-agentide-d0376f99451e).
+
 ## Architecture
 
 ```
@@ -338,9 +340,11 @@ change that only compiles on the host OS otherwise looks green locally while
 breaking the other target — the cross-compile is what catches that.
 
 Step 5 requires cgo and is **skipped with a warning** when no C compiler is on
-PATH, rather than failing the run. On this machine it does skip: the watchdog,
-guardian and transport goroutines are the most concurrency-heavy code in the
-repo and have never been race-checked. To run it:
+PATH, rather than failing the run. CI runs it on the Linux runner, which has a C
+toolchain. Locally on Windows it skips unless you install mingw-w64 (or another
+C compiler) and put it on PATH: the watchdog, guardian and transport goroutines
+are the most concurrency-heavy code in the repo, so a local race run is a
+valuable contribution. To run it:
 
 ```bash
 # install a mingw-w64 toolchain, then
@@ -360,3 +364,33 @@ cd dashboard && npm run build      # frontend production build
 > file in the directory, which imports `server/index.js` and starts the real
 > dashboard: it binds `:8443`, opens the WebSocket hub, and connects to
 > Postgres, then never exits. The glob keeps it to actual test files.
+
+## Contributing
+
+Contributions are welcome. This is a one person project and the useful work is
+bigger than the backlog.
+
+Where help matters most:
+
+- **Race detection on Windows.** `go test -race ./...` needs cgo and a C
+  compiler on PATH. CI runs it on Linux; local Windows runs skip it. If you
+  have mingw-w64 working, run it and report anything it finds.
+- **Linux parity.** The agent builds and runs on Linux, but most testing
+  happens on Windows. Boot gap, service supervision and tamper modules need
+  real Linux runs.
+- **Remote restart on Linux.** `restartSelf` is Windows only today; a
+  supervisor aware implementation is welcome.
+- **Module coverage and false positives.** New ATT&CK techniques, and reports
+  where a module claimed more than it proved.
+
+Before a large change, open an issue so the design can be agreed first. Run
+`scripts\verify.bat` (or the individual commands above) and `npm test` in
+`dashboard` before opening a pull request.
+
+**Dual use rule:** run and test only on systems you own or have written
+authorization to test. Do not add modules that target third party systems or
+exfiltrate data.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
